@@ -14,7 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 function bridgeFile() {
   if (process.env.WONDERVFX_BRIDGE) return process.env.WONDERVFX_BRIDGE;

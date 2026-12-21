@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (2026-12-21)
+
+- Bake an effect to a sprite sheet (Save dialog, and the MCP tool `wondervfx_bake`): evenly spaced frames on a transparent background, with a JSON description
+- Five shared themes (Weave, Classic, Cyberpunk, Fantasy, light EGE) and a theme picker
+- Part of the GameAssetStudio desktop app
+
 ## 0.1.0 (first release)
 
 First public version of WonderVFX, a visual-effects maker for school kids.
