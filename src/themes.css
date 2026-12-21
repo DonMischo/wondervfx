@@ -1,0 +1,48 @@
+/* GameAssetStudio themes: one look for PixelWeave, PaletteKit, WonderVFX, SynthForge and the studio that holds them.
+   Every app ships this file unchanged; change it in all of them at once (the GameAssetStudio repo tests that the copies
+   match). Pick a theme with data-theme on <html> (saved as "gas-theme").
+   --field: input wells. --screen: waveform/plot displays, dark in every theme. --info-text: text on --info/--green. */
+:root, [data-theme="weave"] {
+  color-scheme: dark;
+  --bg: #0f0b24; --surface: #171236; --surface-hover: #221b4d; --border: #342b6b; --border-selected: #ff6ec7;
+  --text: #f1edff; --text-muted: #a99fd6; --accent: #ff6ec7; --accent2: #9d7bff; --accent-text: #190a2e;
+  --accent-grad: linear-gradient(135deg, #ff6ec7, #9d7bff); --info-text: #07162a;
+  --green: #5dffa0; --red: #ff6b8b; --green-text: #5dffa0; --red-text: #ff8aa3; --warn: #ffd23f; --info: #7df9ff;
+  --field: #0f0b24; --screen: #0b0820; --bar: linear-gradient(90deg, #1b1450, #2a1360 60%, #3a1158);
+}
+/* The old Pixel-Studio look: neutral dark, yellow accent. */
+[data-theme="classic"] {
+  color-scheme: dark;
+  --bg: #1a1a1a; --surface: #2b2b2b; --surface-hover: #3a3a3a; --border: #505050; --border-selected: #ffeb3b;
+  --text: #f5f5f5; --text-muted: #9ca3af; --accent: #ffeb3b; --accent2: #64b5f6; --accent-text: #111111;
+  --accent-grad: #ffeb3b; --info-text: #111111;
+  --green: #4caf50; --red: #f44336; --green-text: #6abe6e; --red-text: #f88077; --warn: #ffa726; --info: #64b5f6;
+  --field: #1a1a1a; --screen: #111111; --bar: linear-gradient(90deg, #2b2b2b, #333333);
+}
+/* Neon cyan on near-black. */
+[data-theme="cyberpunk"] {
+  color-scheme: dark;
+  --bg: #070b14; --surface: #0d1420; --surface-hover: #162030; --border: rgba(0, 255, 255, 0.18); --border-selected: #00ffff;
+  --text: #d0e8ff; --text-muted: #4a7090; --accent: #00ffff; --accent2: #ff2bd6; --accent-text: #070b14;
+  --accent-grad: linear-gradient(135deg, #00ffff, #ff2bd6); --info-text: #070b14;
+  --green: #00e040; --red: #ff1050; --green-text: #00e040; --red-text: #ff366c; --warn: #ffc400; --info: #7aa7ff;
+  --field: #070b14; --screen: #03060c; --bar: linear-gradient(90deg, #0d1420, #101a2c);
+}
+/* Gold on deep purple. */
+[data-theme="fantasy"] {
+  color-scheme: dark;
+  --bg: #120c1c; --surface: #1c1228; --surface-hover: #281838; --border: #503880; --border-selected: #c8a040;
+  --text: #f0e8d0; --text-muted: #907888; --accent: #c8a040; --accent2: #9a6fd0; --accent-text: #120c1c;
+  --accent-grad: linear-gradient(135deg, #c8a040, #e8894a); --info-text: #120c1c;
+  --green: #48844a; --red: #c04040; --green-text: #57a05a; --red-text: #d07272; --warn: #e8894a; --info: #7fa8e8;
+  --field: #120c1c; --screen: #0c0814; --bar: linear-gradient(90deg, #1c1228, #2a1838);
+}
+/* Light: navy text and orange accent on warm off-white. */
+[data-theme="ege"] {
+  color-scheme: light;
+  --bg: #f4f0ea; --surface: #ffffff; --surface-hover: #ede8e0; --border: #ccc0a0; --border-selected: #e07820;
+  --text: #1a3060; --text-muted: #5a6880; --accent: #e07820; --accent2: #1f6fb5; --accent-text: #ffffff;
+  --accent-grad: #e07820; --info-text: #ffffff;
+  --green: #6a921a; --red: #c83030; --green-text: #516f14; --red-text: #b52c2c; --warn: #8a5d00; --info: #1f6fb5;
+  --field: #fbf9f5; --screen: #1a3060; --bar: linear-gradient(90deg, #ffffff, #f4f0ea);
+}

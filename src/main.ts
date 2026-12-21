@@ -1,7 +1,9 @@
 import './style.css';
 import { App } from './app/app';
 import { detectLang, setLang } from './i18n';
+import { getTheme } from './ui/theme';
 
+document.documentElement.dataset.theme = getTheme();
 const root = document.getElementById('root')!;
 try {
   await setLang(detectLang(), false);

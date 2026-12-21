@@ -18,6 +18,7 @@ import { clear, h, modal, toast } from '../ui/dom';
 import { pickFilter, pickPower, pickShape, pickSpawn, spellBook } from '../ui/pickers';
 import { exportPng, exportWebm, exportSpriteSheet, importPng } from './export';
 import { installBridge } from './bridge';
+import { THEMES, getTheme, isTheme, setTheme } from '../ui/theme';
 import { fileToAsset } from './images';
 import { LANGS, getLang, isLang, setLang, tr } from '../i18n';
 
@@ -142,6 +143,7 @@ export class App {
       (window as any).wondervfx?.bridge ? h('button.btn', { title: tr('AI helper: let an AI build with you'), onclick: () => void this.helperDialog() }, h('span', null, '🤖'), h('span.lbl', null, ' ' + tr('Helper'))) : false,
       this.aiPill,
       this.langPicker(),
+      this.themePicker(),
     );
 
     this.leftEl = h('aside.left');
@@ -185,6 +187,14 @@ export class App {
     this.renderRight();
     this.leftEl.scrollTop = ls;
     this.rightEl.scrollTop = rs;
+  }
+
+  /** Colour theme chooser in the header (hidden inside GameAssetStudio, whose tab bar picks the theme). */
+  private themePicker(): HTMLElement {
+    const sel = h('select.langsel.theme-pick', { title: tr('Theme'), 'aria-label': tr('Theme'),
+      onchange: () => { if (isTheme(sel.value)) setTheme(sel.value); } },
+      THEMES.map((t) => h('option', { value: t.id, selected: t.id === getTheme() }, t.id === 'ege' ? tr('EGE (light)') : t.name)));
+    return sel;
   }
 
   /** Language chooser in the header. Switching saves your work and reloads the page in the new language. */
