@@ -145,6 +145,28 @@ const TOOLS = [
     },
   },
   {
+    name: 'wondervfx_bake',
+    description: 'Bake the current spell into a SPRITE SHEET for a game engine: renders evenly spaced frames over one loop (the last frame leads back to the first, so it loops seamlessly) on a clean background without grid, and writes <name>.png plus <name>.json (frame size, fps, a ready-made Phaser snippet) into out_dir. matte "alpha" (default) = transparent PNG for normal blending; "black" = opaque on black for additive blending (best for glows and fire). Existing files are kept unless overwrite is true. Large sheets (many big frames) can take a while.',
+    inputSchema: obj({
+      out_dir: { type: 'string', description: 'Absolute output folder.' },
+      name: { type: 'string', description: 'Base file name (default: the spell name).' },
+      frames: { type: 'integer', description: '2 to 64, default 16.' }, size: { type: 'integer', description: 'Frame side in pixels, 16 to 1024, default 128.' },
+      cols: { type: 'integer', description: 'Columns of the sheet (default: nearly square).' }, duration: { type: 'number', description: 'Seconds covered (default: the loop length).' },
+      matte: { type: 'string', enum: ['alpha', 'black'] }, overwrite: { type: 'boolean' },
+    }, ['out_dir']),
+    run: async (a) => {
+      if (!path.isAbsolute(a.out_dir)) throw new Error('out_dir must be an absolute path.');
+      const r = await callApp('bake_sprite_sheet', { name: a.name, frames: a.frames, size: a.size, cols: a.cols, duration: a.duration, matte: a.matte });
+      const png = path.join(a.out_dir, r.name + '.png'), json = path.join(a.out_dir, r.name + '.json');
+      const clash = [png, json].filter((f) => fs.existsSync(f));
+      if (clash.length && !a.overwrite) throw new Error(`Files exist: ${clash.join(', ')}. Pass overwrite: true to replace them, or choose another name.`);
+      fs.mkdirSync(a.out_dir, { recursive: true });
+      fs.writeFileSync(png, Buffer.from(r.png_base64, 'base64'));
+      fs.writeFileSync(json, JSON.stringify(r.meta, null, 1) + '\n');
+      return { written: [png, json], ...r.meta, phaser: undefined, note: undefined, __image: r.png_base64 };
+    },
+  },
+  {
     name: 'wondervfx_history',
     description: 'Undo, redo, or save and return to named checkpoints. Use checkpoint before a risky experiment and rollback if it goes wrong. Note: undo goes back one step of the whole spell, which may be a change the kid made; redo brings it back. Replies say what changed.',
     inputSchema: obj({ action: { type: 'string', enum: ['undo', 'redo', 'checkpoint', 'rollback', 'list'] }, name: { type: 'string', description: 'Checkpoint name (for checkpoint and rollback).' } }, ['action']),

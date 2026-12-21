@@ -16,7 +16,7 @@ import { Stage3D } from '../render/stage3d';
 import { Ctx, paramRow } from '../ui/controls';
 import { clear, h, modal, toast } from '../ui/dom';
 import { pickFilter, pickPower, pickShape, pickSpawn, spellBook } from '../ui/pickers';
-import { exportPng, exportWebm, importPng } from './export';
+import { exportPng, exportWebm, exportSpriteSheet, importPng } from './export';
 import { installBridge } from './bridge';
 import { fileToAsset } from './images';
 import { LANGS, getLang, isLang, setLang, tr } from '../i18n';
@@ -279,6 +279,7 @@ export class App {
     close = modal(tr('📸 Save your spell'), h('div.grid.big', null,
       row('🖼', tr('Picture (PNG)'), tr('with the spell hidden inside'), () => void exportPng(this)),
       row('🎬', tr('Video (WebM)'), tr('records one loop'), () => void exportWebm(this)),
+      row('🎞', tr('Sprite sheet'), tr('for game engines: one loop as frames'), () => void exportSpriteSheet(this)),
       row('📄', tr('Spell file'), tr('a .wondervfx file'), () => this.downloadFile()),
     ));
   }

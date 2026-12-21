@@ -2,6 +2,8 @@
 // JSON requests here (from the stdio MCP script); we answer using the same ops
 // the UI uses. Everything an AI does lands as ONE undo step.
 
+import { bakeLayout, bakeMeta, bakeTimes, cleanOptions, matteFromBlack } from '../core/bake';
+import type { BakeOptions } from '../core/bake';
 import { describeCatalog } from '../core/describe';
 import { compile } from '../core/expr';
 import { probeDoc } from '../core/engine';
@@ -21,6 +23,8 @@ export interface BridgeHost {
   screenshot(t?: number): Promise<string>;
   /** One PNG with a small picture of each moment in `times`, in a grid. */
   contactSheet(times: number[], cols: number): Promise<string>;
+  /** Renders every moment in `times` into one sprite sheet (clean background, no grid) and returns its PNG (base64). */
+  bake(times: number[], o: BakeOptions): Promise<string>;
   /** How washed out or dark the rendered picture is at time t (fractions 0..1). */
   look(t: number): Promise<Look>;
   loadTemplate(id: string): void;
@@ -86,6 +90,13 @@ export async function handleBridge(host: BridgeHost, method: string, params: any
       const cols = Math.max(1, Math.min(3, Math.round(Number(params.cols) || (times.length <= 4 ? 2 : 3))));
       return { times, png_base64: await host.contactSheet(times, cols) };
     }
+    case 'bake_sprite_sheet': {
+      const o = cleanOptions({ frames: params.frames, size: params.size, cols: params.cols, duration: params.duration, matte: params.matte });
+      const name = String(params.name || store.doc.name || 'effect').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'effect';
+      const times = bakeTimes(store.doc.stage.loop, o);
+      const png_base64 = await host.bake(times, o);
+      return { name, png_base64, meta: bakeMeta(name, store.doc.stage.loop, o, name + '.png'), times, size: [bakeLayout(o).width, bakeLayout(o).height] };
+    }
     case 'apply_ops': {
       const ops: Op[] = Array.isArray(params.ops) ? params.ops.slice(0, 200) : [];
       if (!ops.length) throw new Error('Give me at least one op in "ops".');
@@ -127,6 +138,31 @@ interface ElectronBridge {
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => reject(new Error('Could not read the picture.')); i.src = src; });
+}
+
+/** Renders the spell at every time in `times` into one sprite sheet (black, gridless background); returns the PNG as base64. */
+export async function bakeSheet(app: App, times: number[], o: BakeOptions): Promise<string> {
+  const L = bakeLayout(o), prev = app.store.doc;
+  const clean = clone(prev); clean.stage.bg = '#000000'; clean.stage.bg2 = '#000000'; clean.stage.grid = 'none';
+  const sheet = document.createElement('canvas'); sheet.width = L.width; sheet.height = L.height;
+  const sg = sheet.getContext('2d')!;
+  const tmp = document.createElement('canvas'); tmp.width = tmp.height = o.size;
+  const tg = tmp.getContext('2d', { willReadFrequently: true })!;
+  app.stage.setExportSize([o.size, o.size]); app.stage.sync(clean);
+  try {
+    for (let k = 0; k < times.length; k++) {
+      app.renderAt(times[k]);
+      tg.clearRect(0, 0, o.size, o.size);
+      tg.drawImage(await loadImage(app.stage.snapshot('image/png')), 0, 0, o.size, o.size);
+      const px = tg.getImageData(0, 0, o.size, o.size);
+      if (o.matte === 'alpha') matteFromBlack(px.data);
+      const c = L.cell(k); sg.putImageData(px, c.x, c.y);
+    }
+  } finally {
+    app.stage.setExportSize(null); app.stage.sync(prev); app.renderAt(app.t);
+  }
+  const url = sheet.toDataURL('image/png');
+  return url.slice(url.indexOf(',') + 1);
 }
 
 export function installBridge(app: App) {
@@ -173,6 +209,7 @@ export function installBridge(app: App) {
       const url = sheet.toDataURL('image/png');
       return url.slice(url.indexOf(',') + 1);
     },
+    bake: (times, o) => bakeSheet(app, times, o),
     async screenshot(t) {
       app.renderAt(t ?? app.t);
       const url = app.stage.snapshot('image/png');

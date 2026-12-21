@@ -19,7 +19,7 @@ const all = (d: Doc) => lintDoc(d).map((i) => i.message);
 const warns = (d: Doc) => lintDoc(d).filter((i) => i.level === 'warn').map((i) => i.message);
 const hostFor = (store: Store, look: Look = { white: 0, black: 0.5, mean: 0.3 }): BridgeHost & { sheets: number[][] } => {
   const sheets: number[][] = [];
-  return { store, sheets, setView: () => {}, setTime: () => {}, loadTemplate: () => {}, onAiChange: () => {}, screenshot: async () => 'x', look: async () => look, contactSheet: async (t) => { sheets.push(t); return 'PNG'; } };
+  return { store, sheets, setView: () => {}, setTime: () => {}, loadTemplate: () => {}, onAiChange: () => {}, screenshot: async () => 'x', look: async () => look, contactSheet: async (t) => { sheets.push(t); return 'PNG'; }, bake: async () => 'PNG' };
 };
 
 describe('lint', () => {

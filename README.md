@@ -88,6 +88,7 @@ From a source checkout the path is `mcp/server.mjs`. The helper gets 13 tools: `
 
 - `check`: lint without guessing (nothing visible, a layer that never plays, copies off screen, a loop that restarts with a jump) plus a look at the real picture (washed out to white, or all black).
 - `contact_sheet`: several moments of the effect in one labelled picture.
+- `bake`: writes the effect as a **sprite sheet** for a game engine (`<name>.png` + `<name>.json` with frame size, fps and a Phaser snippet). Frames cover one loop and the last leads back to the first. `matte: "alpha"` gives a transparent PNG for normal blending, `"black"` an opaque picture for additive blending (best for glow and fire). The same thing is in the app under 📸 Save → 🎞 Sprite sheet (16 frames of 128 px).
 - `history`: undo, redo, and named checkpoints to return to.
 
 `apply_ops` already answers with what changed, the lint warnings and a compact summary (add `preview: 6` for a contact sheet), and `get_spell` is compact by default.

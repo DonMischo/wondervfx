@@ -28,12 +28,14 @@ describe('surprise me', () => {
 describe('MCP bridge end-to-end', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wondervfx-test-'));
   const store = new Store(newDoc());
+  const bakedTimes: number[] = [];
   const host: BridgeHost = {
     store,
     setView: () => {}, setTime: () => {}, loadTemplate: () => {}, onAiChange: () => {},
     screenshot: async () => 'iVBORw0KGgo=',
     contactSheet: async () => 'iVBORw0KGgo=',
     look: async () => ({ white: 0, black: 0.5, mean: 0.2 }),
+    bake: async (times) => { bakedTimes.push(...times); return Buffer.from('fake-png').toString('base64'); },
   };
   const server = new BridgeServer({ dir, dispatch: (m: string, p: unknown) => handleBridge(host, m, p) });
   let proc: ChildProcessWithoutNullStreams;
@@ -106,6 +108,24 @@ describe('MCP bridge end-to-end', () => {
     expect(JSON.parse(ok.result.content[0].text).ok).toBe(true);
     const bad = await call('wondervfx_check_formula', { src: 'sinn(t)' });
     expect(JSON.parse(bad.result.content[0].text).error).toContain('sin');
+  });
+
+  it('bakes a sprite sheet to files and refuses to overwrite', async () => {
+    store.batch([{ op: 'setStage', key: 'loop', value: 2 }]);
+    const out = path.join(dir, 'baked');
+    const r = await call('wondervfx_bake', { out_dir: out, name: 'fire', frames: 4, size: 64, matte: 'black' });
+    expect(r.result.isError, r.result.content?.[0]?.text).toBeUndefined();
+    expect(bakedTimes).toEqual([0, 0.5, 1, 1.5]);
+    expect(fs.readFileSync(path.join(out, 'fire.png'), 'utf8')).toBe('fake-png');
+    const meta = JSON.parse(fs.readFileSync(path.join(out, 'fire.json'), 'utf8'));
+    expect(meta).toMatchObject({ image: 'fire.png', frames: 4, columns: 2, rows: 2, fps: 2, frameWidth: 64, matte: 'black' });
+    expect(r.result.content.at(-1).type).toBe('image');
+    const again = await call('wondervfx_bake', { out_dir: out, name: 'fire' });
+    expect(again.result.isError).toBe(true);
+    expect(again.result.content[0].text).toContain('overwrite');
+    expect((await call('wondervfx_bake', { out_dir: 'relative' })).result.isError).toBe(true);
+    expect((await call('wondervfx_bake', { out_dir: out, name: 'x', matte: 'pink' })).result.isError).toBe(true);
+    expect((await call('wondervfx_bake', { out_dir: out, name: 'fire', overwrite: true })).result.isError).toBeUndefined();
   });
 
   it('refuses bad tokens and browser origins', async () => {

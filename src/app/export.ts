@@ -1,7 +1,9 @@
+import { bakeMeta, bakeTimes, cleanOptions } from '../core/bake';
 import { embedText, extractText } from '../core/png';
 import { encodeSpell } from '../core/spellcode';
 import { tr } from '../i18n';
 import { toast } from '../ui/dom';
+import { bakeSheet } from './bridge';
 import type { App } from './app';
 
 function download(blob: Blob, name: string) {
@@ -65,4 +67,17 @@ export async function exportWebm(app: App) {
   app.setRecording(false);
   download(new Blob(chunks, { type: 'video/webm' }), `${safe(app.store.doc.name)}.webm`);
   toast(tr('🎬 Video saved!'));
+}
+
+/** Sprite sheet for game engines: 16 frames of one loop, transparent, plus a small .json that says how to play it. */
+export async function exportSpriteSheet(app: App) {
+  try {
+    const o = cleanOptions({ frames: 16, size: 128, matte: 'alpha' }), doc = app.store.doc, name = safe(doc.name);
+    toast(tr('🎞 Baking…'), 2500);
+    const b64 = await bakeSheet(app, bakeTimes(doc.stage.loop, o), o);
+    const bin = atob(b64), png = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) png[i] = bin.charCodeAt(i);
+    download(new Blob([png as unknown as BlobPart], { type: 'image/png' }), `${name}-sheet.png`);
+    download(new Blob([JSON.stringify(bakeMeta(`${name}-sheet`, doc.stage.loop, o, `${name}-sheet.png`), null, 1)], { type: 'application/json' }), `${name}-sheet.json`);
+    toast(tr('🎞 Sprite sheet saved!'));
+  } catch (e: any) { toast(tr('🙈 Could not save: {why}', { why: tr(e.message) })); }
 }
